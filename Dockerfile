@@ -2,7 +2,7 @@
 # Optimized for smaller image size using standalone output
 
 # ---- Build Stage ----
-FROM node:20-alpine AS builder
+FROM node:24-alpine AS builder
 
 WORKDIR /app
 
@@ -28,7 +28,7 @@ ENV NEXT_PUBLIC_OPENBUCKET_API=$NEXT_PUBLIC_OPENBUCKET_API
 RUN --mount=type=cache,id=openbucket-web-next,target=/app/.next/cache npm run build
 
 # ---- Runtime Stage ----
-FROM node:20-alpine AS runner
+FROM node:24-alpine AS runner
 
 # Add curl for health checks
 RUN apk add --no-cache curl && \
