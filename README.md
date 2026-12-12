@@ -112,7 +112,7 @@ Self-hosted Docker, **not** Vercel.
 
 On a push to `main`, CI builds a multi-stage image to
 `registry.appleby.cloud/openbucket-web:latest` and then triggers a redeploy on **Lattice**. The
-runtime is `node:20-alpine` with a non-root user, `EXPOSE 3000`, and a `HEALTHCHECK` against
+runtime is `node:24-alpine` with a non-root user, `EXPOSE 3000`, and a `HEALTHCHECK` against
 `/api/health`.
 
 Because this stack deploys per-container, Lattice's container record can show a stale `started_at`

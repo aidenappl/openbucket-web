@@ -38,7 +38,7 @@ Pinned in `package.json` (`version: 0.1.0`, `private: true`).
 
 | Area | Choice | Version | Notes |
 |------|--------|---------|-------|
-| Framework | **Next.js** | `^15.5.9` | App Router only, `output: "standalone"` |
+| Framework | **Next.js** | `^15.5.29` | App Router only, `output: "standalone"` |
 | UI runtime | **React** / react-dom | `^19.0.0` | React 19 |
 | Language | **TypeScript** | `^5` | `strict`, path alias `@/* → ./src/*` |
 | State | **Redux Toolkit** + react-redux | `^2.8.2` / `^9.2.0` | 3 slices, `StoreProvider` singleton |
@@ -368,7 +368,7 @@ different worktrees at once; `env: "prod"` tophats https://openbucket.appleby.cl
   `gh-runner-broker` service in Monitor (zone `appleby`).
 
 - **Image:** `registry.appleby.cloud/openbucket-web`, built by
-  `.github/workflows/build-and-deploy.yml` on push to `main`. `node:20-alpine`, two-stage,
+  `.github/workflows/build-and-deploy.yml` on push to `main`. `node:24-alpine`, two-stage,
   `output: "standalone"`, non-root `nextjs` (UID 1001), `EXPOSE 3000`, `HEALTHCHECK` on
   `/api/health`. `NEXT_PUBLIC_OPENBUCKET_API` is a **build arg** — baked into the client bundle, so
   changing it needs a rebuild, not a restart. `NPM_TOKEN` is a **build secret**
