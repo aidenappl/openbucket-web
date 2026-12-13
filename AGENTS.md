@@ -1,6 +1,6 @@
 # AGENTS.md — openbucket-web
 
-> `openbucket-web` is the **Next.js 15 browser UI for OpenBucket**, the S3-compatible object
+> `openbucket-web` is the **Next.js 16 browser UI for OpenBucket**, the S3-compatible object
 > storage platform on `appleby.cloud`. It is the human-facing counterpart to
 > [`openbucket-mcp`](https://github.com/aidenappl/openbucket-mcp): both drive the same
 > [`openbucket-api`](https://github.com/aidenappl/openbucket-api) surface, one for Claude Code and
@@ -17,7 +17,7 @@
 
 ## 1. What this repo is
 
-A **Next.js 15 App Router** application — the browser console for OpenBucket. It is a **pure API
+A **Next.js 16 App Router** application — the browser console for OpenBucket. It is a **pure API
 client**: no storage logic, no database, no S3 SDK. Everything an operator sees — pagination,
 validation messages, ACL semantics, presign expiry — is produced by `openbucket-api` and merely
 presented here.
@@ -326,7 +326,7 @@ Commands come from `Devfile.yaml` via the `dev` CLI.
 | `dev setup-local` | One-time: mkcert + certs + `/etc/hosts` entry for `openbucket.local.appleby.cloud` |
 | `dev build` / `dev start` | Production build / serve |
 | `dev test` | Vitest (`vitest run`) |
-| `dev lint` / `dev typecheck` | `next lint` / `tsc --noEmit` |
+| `dev lint` / `dev typecheck` | `eslint .` / `tsc --noEmit` |
 | `dev check` | lint + `prettier --check` + `tsc --noEmit` |
 
 **Font Awesome auth:** `.npmrc` points `@fortawesome` at `npm.fontawesome.com` with

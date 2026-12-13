@@ -35,7 +35,7 @@ renders whatever `/auth/sso/config` returns, so the app is provider-agnostic.
 
 ## Tech stack
 
-- **Next.js 15** (App Router, `output: "standalone"`) + **React 19** + **TypeScript** (`strict`)
+- **Next.js 16** (App Router, `output: "standalone"`) + **React 19** + **TypeScript** (`strict`)
 - **Tailwind CSS v4** with CSS custom properties — light and dark
 - **Redux Toolkit** for session/upload state, **React context** for auth and theme
 - **Axios** via a single typed `fetchApi<T>` wrapper
