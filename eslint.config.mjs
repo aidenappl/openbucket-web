@@ -13,7 +13,6 @@ export default defineConfig([
       "react-hooks/refs": "warn",
       "react-hooks/purity": "warn",
       "react-hooks/preserve-manual-memoization": "warn",
-      "react-hooks/use": "warn",
     },
   },
   // server.js is the CommonJS local HTTPS dev server (dev:ssl), not app code.
