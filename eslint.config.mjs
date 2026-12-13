@@ -17,5 +17,11 @@ export default defineConfig([
     },
   },
   // server.js is the CommonJS local HTTPS dev server (dev:ssl), not app code.
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", "server.js"]),
+  globalIgnores([
+    ".next/**",
+    "out/**",
+    "build/**",
+    "next-env.d.ts",
+    "server.js",
+  ]),
 ]);
