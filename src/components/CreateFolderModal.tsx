@@ -1,10 +1,11 @@
 "use client";
 
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { FormEvent, useRef, useState } from "react";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { validateName } from "./RenameModal";
+import { useOnChange } from "@/hooks/useOnChange";
 
 interface CreateFolderModalProps {
   isOpen: boolean;
@@ -29,12 +30,12 @@ const CreateFolderModal = ({
   const [touched, setTouched] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
+  useOnChange([isOpen], () => {
     if (isOpen) {
       setName("");
       setTouched(false);
     }
-  }, [isOpen]);
+  });
 
   const trimmed = name.trim();
   const error =

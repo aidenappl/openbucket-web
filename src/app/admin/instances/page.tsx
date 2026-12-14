@@ -74,15 +74,17 @@ export default function InstancesPage() {
     secret_key: string;
   } | null>(null);
 
-  const loadInstances = async () => {
-    const res = await reqAdminListInstances();
+  const applyInstances = (
+    res: Awaited<ReturnType<typeof reqAdminListInstances>>,
+  ) => {
     if (res.success) setInstances(res.data ?? []);
     else toast.error(res.error_message || "Failed to load instances");
     setLoading(false);
   };
+  const loadInstances = () => reqAdminListInstances().then(applyInstances);
 
   useEffect(() => {
-    loadInstances();
+    reqAdminListInstances().then(applyInstances);
   }, []);
 
   const current = instances.find((i) => i.id === expanded?.id) ?? null;

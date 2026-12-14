@@ -5,6 +5,7 @@ import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Alert } from "@/components/ui/alert";
+import { useOnChange } from "@/hooks/useOnChange";
 
 interface RenameModalProps {
   isOpen: boolean;
@@ -49,17 +50,16 @@ const RenameModal = ({
   const [touched, setTouched] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
+  useOnChange([isOpen, original], () => {
     if (isOpen) {
       setName(original);
       setTouched(false);
     }
-  }, [isOpen, original]);
+  });
 
   // Select the stem, not the extension — the usual rename gesture.
   //
-  // ⚠️ Only once the field actually holds `original`. Opening sets `name` in an
-  // effect, and React writing the input's value afterwards moves the caret to
+  // ⚠️ Only once the field actually holds `original`. Opening resets `name`, and React writing the input's value afterwards moves the caret to
   // the end — selecting before that render landed silently did nothing, so
   // typing appended to the old name instead of replacing it.
   const selected = useRef(false);

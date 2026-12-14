@@ -78,7 +78,8 @@ src/
   lib/utils.ts                # cn() — dependency-free class joiner
   context/                    # AuthContext (session + role gating), ThemeContext (light/dark/system)
   hooks/                      # useBucketData, useSelection, useSort, useUploader, useDismiss,
-                              # usePermissions, useViewFormat, useProgressiveCount
+                              # usePermissions, useViewFormat, useProgressiveCount,
+                              # useOnChange (reset state when props change)
   services/                   # one {entity}.service.ts per domain (see Service map)
   store/                      # Redux Toolkit — index.ts, hooks.ts, StoreProvider.tsx
     slices/                   # authSlice, sessionSlice, uploadSlice
@@ -399,6 +400,11 @@ different worktrees at once; `env: "prod"` tophats https://openbucket.appleby.cl
 - **Never bypass `AuthContext`** for gating, and never add a second auth source of truth.
 - **Never widen a type to `any`** to make a response fit — fix the type in `types/`.
 - **Don't create or edit `.env`** — ask for the values.
+- **React Compiler lint rules are errors** (`react-hooks/set-state-in-effect`, `refs`, `purity`,
+  `preserve-manual-memoization`). Don't silence them: reset state on a prop change with
+  `useOnChange` (or derive it), read browser state (localStorage, media queries) with
+  `useSyncExternalStore`, keep `Date.now()` and ref reads out of render, and set state from
+  promise callbacks rather than synchronously in an effect.
 
 ### Nexus
 

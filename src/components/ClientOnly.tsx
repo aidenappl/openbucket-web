@@ -1,18 +1,21 @@
-// src/components/ClientOnly.tsx
 "use client";
 
-import { useState, useEffect } from "react";
+import { useSyncExternalStore } from "react";
 
+const subscribe = () => () => {};
+
+// true on the client, false during SSR and hydration: children render only
+// after hydration, without a setState in an effect.
 export default function ClientOnly({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
 
   if (!mounted) return null;
 

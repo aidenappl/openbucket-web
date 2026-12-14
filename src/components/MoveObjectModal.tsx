@@ -1,9 +1,10 @@
 "use client";
 
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { FormEvent, useRef, useState } from "react";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useOnChange } from "@/hooks/useOnChange";
 
 interface MoveObjectModalProps {
   isOpen: boolean;
@@ -28,12 +29,12 @@ const MoveObjectModal = ({
   const [value, setValue] = useState(currentPath);
   const [touched, setTouched] = useState(false);
 
-  useEffect(() => {
+  useOnChange([isOpen, currentPath], () => {
     if (isOpen) {
       setValue(currentPath);
       setTouched(false);
     }
-  }, [isOpen, currentPath]);
+  });
 
   const formatted = formatPath(value);
   const error = !formatted

@@ -40,6 +40,9 @@ const EXPIRY_OPTIONS: { value: ApiTokenExpiry; label: string }[] = [
   { value: "never", label: "Never" },
 ];
 
+const isExpired = (iso: string | null | undefined) =>
+  iso != null && new Date(iso).getTime() < Date.now();
+
 const relative = (iso: string | null) => {
   if (!iso) return null;
   const diff = Date.now() - new Date(iso).getTime();
@@ -79,19 +82,19 @@ export default function ApiTokensPage() {
   const [revoking, setRevoking] = useState<ApiToken | null>(null);
   const [revokeBusy, setRevokeBusy] = useState(false);
 
-  const load = async () => {
-    const [t, u] = await Promise.all([
-      reqAdminListApiTokens(),
-      reqAdminListUsers(),
-    ]);
+  const fetchAll = () =>
+    Promise.all([reqAdminListApiTokens(), reqAdminListUsers()]);
+  const apply = ([t, u]: Awaited<ReturnType<typeof fetchAll>>) => {
     if (t.success) setTokens(t.data ?? []);
     else toast.error(t.error_message || "Failed to load tokens");
     if (u.success) setUsers(u.data ?? []);
     setLoading(false);
   };
+  const load = () => fetchAll().then(apply);
 
   useEffect(() => {
-    load();
+    fetchAll().then(apply);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const owner = useMemo(() => new Map(users.map((u) => [u.id, u])), [users]);
@@ -173,9 +176,7 @@ export default function ApiTokensPage() {
             />
           ) : (
             tokens.map((t) => {
-              const expired =
-                t.expires_at != null &&
-                new Date(t.expires_at).getTime() < Date.now();
+              const expired = isExpired(t.expires_at);
               return (
                 <TableRow key={t.id}>
                   <TableCell className="font-medium">{t.name}</TableCell>

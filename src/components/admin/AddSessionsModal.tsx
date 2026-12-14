@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useState } from "react";
 import { useDispatch } from "react-redux";
 import toast from "react-hot-toast";
 import { Instance, InstanceCredential } from "@/services/admin.service";
@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { endpointHost } from "@/tools/url.tools";
+import { useOnChange } from "@/hooks/useOnChange";
 
 interface AddSessionsModalProps {
   open: boolean;
@@ -40,13 +41,13 @@ export function AddSessionsModal({
   const [nicknames, setNicknames] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
+  useOnChange([open, preset, credentials, buckets], () => {
     if (!open) return;
     setKeyId(preset?.key_id ?? credentials[0]?.key_id ?? "");
     setSecret(preset?.secret_key ?? "");
     setRegion("us-east-1");
     setNicknames(Object.fromEntries(buckets.map((b) => [b, b])));
-  }, [open, preset, credentials, buckets]);
+  });
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();

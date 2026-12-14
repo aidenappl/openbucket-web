@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faGlobe, faLock } from "@fortawesome/pro-solid-svg-icons";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useOnChange } from "@/hooks/useOnChange";
 
 interface ChangeAccessModalProps {
   isOpen: boolean;
@@ -44,9 +45,9 @@ const ChangeAccessModal = ({
 }: ChangeAccessModalProps) => {
   const [selected, setSelected] = useState(currentAcl || "private");
 
-  useEffect(() => {
+  useOnChange([isOpen, currentAcl], () => {
     if (isOpen) setSelected(currentAcl || "private");
-  }, [isOpen, currentAcl]);
+  });
 
   return (
     <Modal

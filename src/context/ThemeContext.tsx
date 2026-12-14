@@ -4,8 +4,8 @@ import {
   createContext,
   useContext,
   useEffect,
-  useState,
   useCallback,
+  useSyncExternalStore,
 } from "react";
 
 export type ThemePreference = "system" | "dark" | "light";
@@ -26,11 +26,11 @@ const ThemeContext = createContext<ThemeContextValue>({
 export const useTheme = () => useContext(ThemeContext);
 
 const THEME_KEY = "ob-theme";
+const THEME_EVENT = "ob-themechange";
+const DARK_QUERY = "(prefers-color-scheme: dark)";
 
 function getSystemTheme(): ResolvedTheme {
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
+  return window.matchMedia(DARK_QUERY).matches ? "dark" : "light";
 }
 
 function resolveTheme(pref: ThemePreference): ResolvedTheme {
@@ -41,40 +41,44 @@ function applyTheme(resolved: ResolvedTheme) {
   document.documentElement.classList.toggle("dark", resolved === "dark");
 }
 
+// The stored preference and the OS colour scheme are external state: read
+// them with useSyncExternalStore (server/hydration render: "system"/"light").
+function subscribe(onChange: () => void) {
+  const mql = window.matchMedia(DARK_QUERY);
+  window.addEventListener(THEME_EVENT, onChange);
+  mql.addEventListener("change", onChange);
+  return () => {
+    window.removeEventListener(THEME_EVENT, onChange);
+    mql.removeEventListener("change", onChange);
+  };
+}
+
+function getPreference(): ThemePreference {
+  const saved = localStorage.getItem(THEME_KEY);
+  return saved && ["system", "dark", "light"].includes(saved)
+    ? (saved as ThemePreference)
+    : "system";
+}
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [preference, setPreferenceState] = useState<ThemePreference>("system");
-  const [theme, setTheme] = useState<ResolvedTheme>("light");
+  const preference = useSyncExternalStore<ThemePreference>(
+    subscribe,
+    getPreference,
+    () => "system",
+  );
+  const theme = useSyncExternalStore<ResolvedTheme>(
+    subscribe,
+    () => resolveTheme(getPreference()),
+    () => "light",
+  );
 
   useEffect(() => {
-    const saved = localStorage.getItem(THEME_KEY);
-    const pref: ThemePreference =
-      saved && ["system", "dark", "light"].includes(saved)
-        ? (saved as ThemePreference)
-        : "system";
-    setPreferenceState(pref);
-    const resolved = resolveTheme(pref);
-    setTheme(resolved);
-    applyTheme(resolved);
-  }, []);
-
-  useEffect(() => {
-    if (preference !== "system") return;
-    const mql = window.matchMedia("(prefers-color-scheme: dark)");
-    const handler = () => {
-      const resolved = getSystemTheme();
-      setTheme(resolved);
-      applyTheme(resolved);
-    };
-    mql.addEventListener("change", handler);
-    return () => mql.removeEventListener("change", handler);
-  }, [preference]);
+    applyTheme(theme);
+  }, [theme]);
 
   const setPreference = useCallback((pref: ThemePreference) => {
-    setPreferenceState(pref);
     localStorage.setItem(THEME_KEY, pref);
-    const resolved = resolveTheme(pref);
-    setTheme(resolved);
-    applyTheme(resolved);
+    window.dispatchEvent(new Event(THEME_EVENT));
   }, []);
 
   return (

@@ -1,12 +1,13 @@
 "use client";
 
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { FormEvent, useRef, useState } from "react";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Session } from "@/types";
 import { SessionPayload } from "@/services/session.service";
 import { isValidUrl } from "@/tools/url.tools";
+import { useOnChange } from "@/hooks/useOnChange";
 
 interface SessionFormModalProps {
   open: boolean;
@@ -44,7 +45,7 @@ export function SessionFormModal({
   const [submitted, setSubmitted] = useState(false);
   const firstRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
+  useOnChange([open, editing], () => {
     if (!open) return;
     setSubmitted(false);
     setF(
@@ -58,7 +59,7 @@ export function SessionFormModal({
           }
         : empty,
     );
-  }, [open, editing]);
+  });
 
   const errors: Partial<Record<keyof SessionPayload, string>> = {
     bucket: f.bucket.trim() ? undefined : "Required",
