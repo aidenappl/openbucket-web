@@ -249,7 +249,8 @@ export const useBucketData = (sessionId: number | null, prefix: string) => {
       listings.set(k, withHeads);
       patch({ data: withHeads, refreshing: false });
     },
-    [sessionId, prefix],
+    // setState is stable; listed so the React Compiler can keep this memo.
+    [sessionId, prefix, setState],
   );
 
   const [loadingMore, setLoadingMore] = useState(false);
@@ -298,7 +299,7 @@ export const useBucketData = (sessionId: number | null, prefix: string) => {
     };
     listings.set(k, withHeads);
     setState((s) => (s.key === k ? { ...s, data: withHeads } : s));
-  }, [sessionId, prefix, loadingMore]);
+  }, [sessionId, prefix, loadingMore, setState]);
 
   return {
     folders: current.data?.folders ?? null,

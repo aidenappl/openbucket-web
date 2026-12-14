@@ -133,10 +133,10 @@ const Explorer = () => {
   const [query, setQuery] = useState("");
   // Clear the filter when the folder or session changes (adjusting state during
   // render instead of in an effect).
-  const location = `${session?.id ?? ""}:${prefix}`;
-  const [queryListingKey, setQueryListingKey] = useState(location);
-  if (location !== queryListingKey) {
-    setQueryListingKey(location);
+  const listingKey = `${session?.id ?? ""}:${prefix}`;
+  const [queryListingKey, setQueryListingKey] = useState(listingKey);
+  if (listingKey !== queryListingKey) {
+    setQueryListingKey(listingKey);
     setQuery("");
   }
 
@@ -669,7 +669,9 @@ const Explorer = () => {
                       <Link
                         href={explorerHref(c.prefix)}
                         prefetch={false}
-                        onClick={(e) => folderLinkClick(rowActions, c.prefix)(e)}
+                        onClick={(e) =>
+                          folderLinkClick(rowActions, c.prefix)(e)
+                        }
                         onMouseEnter={() => prefetch(c.prefix)}
                         className="rounded px-1 -mx-1 hover:text-primary hover:underline"
                       >

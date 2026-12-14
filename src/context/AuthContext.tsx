@@ -42,12 +42,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const isLoggedIn = useSelector(selectIsLoggedIn);
   const isLoading = useSelector(selectIsLoading);
 
-  const redirectToLogin = () => {
-    if (!PUBLIC_PATHS.includes(pathname)) {
-      goToLogin();
-    }
-  };
-
   useEffect(() => {
     const init = async () => {
       // Don't attempt auth on the login page
@@ -86,7 +80,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         dispatch(clearUser());
         // Persisted listings belong to whoever was signed in.
         clearPersistedViews();
-        redirectToLogin();
+        if (!PUBLIC_PATHS.includes(pathname)) goToLogin();
       }
     };
 

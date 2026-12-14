@@ -11,6 +11,7 @@ import { reqListContents } from "@/services/folder.service";
 import { selectCurrentSession } from "@/store/slices/sessionSlice";
 import { baseName, parentPrefix } from "@/tools/objectUrl.tools";
 import { cn } from "@/lib/utils";
+import { useOnChange } from "@/hooks/useOnChange";
 
 interface MoveToFolderModalProps {
   open: boolean;
@@ -45,18 +46,22 @@ export function MoveToFolderModal({
   const [replace, setReplace] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  useOnChange([open, startPrefix], () => {
     if (open) {
       setAt(startPrefix);
       setReplace(false);
     }
-  }, [open, startPrefix]);
+  });
+
+  useOnChange([open, at, sessionId], () => {
+    if (!open) return;
+    setFolders(null);
+    setError(null);
+  });
 
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
-    setFolders(null);
-    setError(null);
     if (sessionId === null) return;
     reqListContents(sessionId, at).then((res) => {
       if (cancelled) return;

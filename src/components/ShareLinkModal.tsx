@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import { CopyButton } from "@/components/ui/copy-button";
 import { Alert } from "@/components/ui/alert";
 import { Session } from "@/types";
 import { reqFetchObjectPresign } from "@/services/object.service";
+import { useOnChange } from "@/hooks/useOnChange";
 import {
   baseName,
   isPublicAcl,
@@ -61,13 +62,13 @@ export function ShareLinkModal({
   const [error, setError] = useState<string | null>(null);
   const isPublic = isPublicAcl(acl);
 
-  useEffect(() => {
+  useOnChange([open, objectKey], () => {
     if (open) {
       setSigned(null);
       setError(null);
       setExpiry(86400);
     }
-  }, [open, objectKey]);
+  });
 
   const create = async () => {
     setBusy(true);
