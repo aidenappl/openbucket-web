@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useState } from "react";
 import { useDispatch } from "react-redux";
 import toast from "react-hot-toast";
 import { useAuthContext } from "@/context/AuthContext";
@@ -20,15 +20,18 @@ import Spinner from "@/components/Spinner";
 export default function AccountPage() {
   const dispatch = useDispatch();
   const { user, isLoading, logout } = useAuthContext();
-  const [name, setName] = useState("");
+  const [name, setName] = useState(user?.name ?? "");
+  // Re-seed the field when the user object changes (adjusting state during
+  // render instead of in an effect).
+  const [nameUser, setNameUser] = useState(user);
+  if (user !== nameUser) {
+    setNameUser(user);
+    if (user) setName(user.name ?? "");
+  }
   const [savingName, setSavingName] = useState(false);
   const [pw, setPw] = useState({ current: "", next: "", confirm: "" });
   const [pwTouched, setPwTouched] = useState(false);
   const [savingPw, setSavingPw] = useState(false);
-
-  useEffect(() => {
-    if (user) setName(user.name ?? "");
-  }, [user]);
 
   if (isLoading || !user) {
     return (

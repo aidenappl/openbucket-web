@@ -43,8 +43,8 @@ export default function SSOPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
-  const loadConfig = useCallback(async () => {
-    const res = await reqAdminGetSSOConfig();
+  const applyConfig = useCallback(
+    (res: Awaited<ReturnType<typeof reqAdminGetSSOConfig>>) => {
     if (res.success) {
       setConfig(res.data);
       setForm({
@@ -67,11 +67,17 @@ export default function SSOPage() {
       toast.error("Failed to load SSO configuration");
     }
     setLoading(false);
-  }, []);
+    },
+    [],
+  );
+  const loadConfig = useCallback(
+    () => reqAdminGetSSOConfig().then(applyConfig),
+    [applyConfig],
+  );
 
   useEffect(() => {
-    loadConfig();
-  }, [loadConfig]);
+    reqAdminGetSSOConfig().then(applyConfig);
+  }, [applyConfig]);
 
   const handleSave = async () => {
     setSaving(true);

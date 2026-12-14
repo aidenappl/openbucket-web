@@ -131,6 +131,14 @@ const Explorer = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
+  // Clear the filter when the folder or session changes (adjusting state during
+  // render instead of in an effect).
+  const location = `${session?.id ?? ""}:${prefix}`;
+  const [queryListingKey, setQueryListingKey] = useState(location);
+  if (location !== queryListingKey) {
+    setQueryListingKey(location);
+    setQuery("");
+  }
 
   // Modal state
   const [createOpen, setCreateOpen] = useState(false);
@@ -160,7 +168,6 @@ const Explorer = () => {
   // Navigation reuses a listing fetched in the last few seconds (e.g. by the
   // hover prefetch) instead of listing the folder again.
   useEffect(() => {
-    setQuery("");
     loadBucketData({ maxAge: FRESH_MS });
     // session.id, not session: a re-fetched sessions list hands back a new object
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -643,7 +650,7 @@ const Explorer = () => {
                   <Link
                     href={explorerHref("")}
                     prefetch={false}
-                    onClick={folderLinkClick(rowActions, "")}
+                    onClick={(e) => folderLinkClick(rowActions, "")(e)}
                     className="rounded px-1 -mx-1 hover:text-primary hover:underline"
                   >
                     {session.nickname || session.bucket}
@@ -662,7 +669,7 @@ const Explorer = () => {
                       <Link
                         href={explorerHref(c.prefix)}
                         prefetch={false}
-                        onClick={folderLinkClick(rowActions, c.prefix)}
+                        onClick={(e) => folderLinkClick(rowActions, c.prefix)(e)}
                         onMouseEnter={() => prefetch(c.prefix)}
                         className="rounded px-1 -mx-1 hover:text-primary hover:underline"
                       >
@@ -966,12 +973,14 @@ const Explorer = () => {
                             : "",
                         )}
                         prefetch={false}
-                        onClick={folderLinkClick(
-                          rowActions,
-                          crumbs.length > 1
-                            ? crumbs[crumbs.length - 2].prefix
-                            : "",
-                        )}
+                        onClick={(e) =>
+                          folderLinkClick(
+                            rowActions,
+                            crumbs.length > 1
+                              ? crumbs[crumbs.length - 2].prefix
+                              : "",
+                          )(e)
+                        }
                         className="flex items-center gap-2.5 hover:text-primary"
                       >
                         <FontAwesomeIcon

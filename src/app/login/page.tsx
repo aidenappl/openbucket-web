@@ -13,7 +13,6 @@ import { clearSilentSSO, loginReturnTo, silentSSOAllowed, SSO_ERRORS, startSilen
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [ssoConfig, setSsoConfig] = useState<SSOConfig | null>(null);
   const [ssoLoaded, setSsoLoaded] = useState(false);
@@ -26,17 +25,24 @@ export default function LoginPage() {
     return p.has("error") || p.has("signed_out") || p.has("local") || !silentSSOAllowed();
   });
   const searchParams = useSearchParams();
+  // SSO error from the query string. login_required is the provider's "not
+  // signed in" answer to a silent attempt — the expected reason to be here,
+  // not an error to show. Re-derived when the params change (adjusting state
+  // during render instead of in an effect).
+  const ssoErrorFor = (params: typeof searchParams) => {
+    const ssoError = params.get("error");
+    return ssoError && ssoError !== "login_required"
+      ? (SSO_ERRORS[ssoError] ?? "An SSO error occurred.")
+      : null;
+  };
+  const [error, setError] = useState(() => ssoErrorFor(searchParams) ?? "");
+  const [errorParams, setErrorParams] = useState(searchParams);
+  if (searchParams !== errorParams) {
+    setErrorParams(searchParams);
+    const next = ssoErrorFor(searchParams);
+    if (next) setError(next);
+  }
   const { isLoggedIn, isLoading } = useAuthContext();
-
-  // Check for SSO errors in query params
-  useEffect(() => {
-    const ssoError = searchParams.get("error");
-    // login_required is the provider's "not signed in" answer to a silent
-    // attempt — the expected reason to be here, not an error to show.
-    if (ssoError && ssoError !== "login_required") {
-      setError(SSO_ERRORS[ssoError] ?? "An SSO error occurred.");
-    }
-  }, [searchParams]);
 
   // Load SSO config
   useEffect(() => {

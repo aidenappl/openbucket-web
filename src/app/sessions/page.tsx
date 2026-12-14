@@ -59,8 +59,7 @@ export default function SessionsPage() {
   const [removing, setRemoving] = useState<Session | null>(null);
   const [removeBusy, setRemoveBusy] = useState(false);
 
-  const fetchSessions = async () => {
-    const res = await reqGetSessions();
+  const applySessions = (res: Awaited<ReturnType<typeof reqGetSessions>>) => {
     if (res.success) {
       setSessions(res.data ?? []);
       dispatch(setSessionsAction(res.data ?? []));
@@ -70,9 +69,10 @@ export default function SessionsPage() {
     }
     setLoading(false);
   };
+  const fetchSessions = () => reqGetSessions().then(applySessions);
 
   useEffect(() => {
-    fetchSessions();
+    reqGetSessions().then(applySessions);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

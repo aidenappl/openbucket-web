@@ -1,23 +1,27 @@
-import { useState, useEffect } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
+
+type ViewFormat = "grid" | "list";
+
+const KEY = "viewFormat";
+const EVENT = "viewformatchange";
+
+const subscribe = (onChange: () => void) => {
+    window.addEventListener(EVENT, onChange);
+    return () => window.removeEventListener(EVENT, onChange);
+};
+
+// Read from localStorage on the client; null during SSR and hydration.
+const getSnapshot = (): ViewFormat =>
+    (localStorage.getItem(KEY) as ViewFormat) || "list";
+const getServerSnapshot = (): ViewFormat | null => null;
 
 export const useViewFormat = () => {
-    const [format, setFormat] = useState<"grid" | "list" | null>(null);
+    const format = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
-    useEffect(() => {
-        // Only access localStorage on client side
-        if (typeof window !== 'undefined') {
-            // Load saved format from localStorage
-            const saved = localStorage.getItem("viewFormat") as "grid" | "list";
-            setFormat(saved || "list");
-        }
+    const setFormat = useCallback((next: ViewFormat) => {
+        localStorage.setItem(KEY, next);
+        window.dispatchEvent(new Event(EVENT));
     }, []);
-
-    useEffect(() => {
-        // Save format to localStorage when it changes (only on client side)
-        if (typeof window !== 'undefined' && format) {
-            localStorage.setItem("viewFormat", format);
-        }
-    }, [format]);
 
     return {
         format,

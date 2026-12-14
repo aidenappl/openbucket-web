@@ -62,15 +62,15 @@ export default function UsersPage() {
   } | null>(null);
   const [saving, setSaving] = useState(false);
 
-  const loadUsers = async () => {
-    const res = await reqAdminListUsers();
+  const applyUsers = (res: Awaited<ReturnType<typeof reqAdminListUsers>>) => {
     if (res.success) setUsers(res.data ?? []);
     else toast.error(res.error_message || "Failed to load users");
     setLoading(false);
   };
+  const loadUsers = () => reqAdminListUsers().then(applyUsers);
 
   useEffect(() => {
-    loadUsers();
+    reqAdminListUsers().then(applyUsers);
   }, []);
 
   const counts = useMemo(
