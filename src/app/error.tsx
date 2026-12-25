@@ -30,12 +30,17 @@ export default function ErrorPage({
           </div>
         </div>
 
-        <h1 className="mb-2 text-xl font-semibold text-primary">This page hit an error</h1>
+        <h1 className="mb-2 text-xl font-semibold text-primary">
+          This page hit an error
+        </h1>
         <p className="mb-6 text-sm leading-relaxed text-secondary">
-          It has been reported. Try again, or reload the page if it keeps happening.
+          It has been reported. Try again, or reload the page if it keeps
+          happening.
         </p>
         {error.digest && (
-          <p className="mb-6 font-mono text-xs text-muted">Reference: {error.digest}</p>
+          <p className="mb-6 font-mono text-xs text-muted">
+            Reference: {error.digest}
+          </p>
         )}
 
         <Button type="button" onClick={reset} className="w-full">

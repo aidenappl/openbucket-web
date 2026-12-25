@@ -38,13 +38,21 @@ export default function GlobalError({
           <h1 style={{ fontSize: 20, fontWeight: 600, margin: "0 0 8px" }}>
             This page couldn&apos;t load
           </h1>
-          <p className="ge-muted" style={{ fontSize: 14, lineHeight: 1.5, margin: "0 0 24px" }}>
-            The error has been reported. Try again, or reload the page if it keeps happening.
+          <p
+            className="ge-muted"
+            style={{ fontSize: 14, lineHeight: 1.5, margin: "0 0 24px" }}
+          >
+            The error has been reported. Try again, or reload the page if it
+            keeps happening.
           </p>
           {error.digest && (
             <p
               className="ge-ref"
-              style={{ fontSize: 12, fontFamily: "ui-monospace, monospace", margin: "0 0 24px" }}
+              style={{
+                fontSize: 12,
+                fontFamily: "ui-monospace, monospace",
+                margin: "0 0 24px",
+              }}
             >
               Reference: {error.digest}
             </p>

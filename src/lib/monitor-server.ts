@@ -26,7 +26,12 @@ const getMonitor = (): Monitor | null => {
 };
 
 type OnRequestErrorArgs = Parameters<Instrumentation.onRequestError>;
-type Reportable = { message?: unknown; stack?: unknown; digest?: unknown; name?: unknown };
+type Reportable = {
+  message?: unknown;
+  stack?: unknown;
+  digest?: unknown;
+  name?: unknown;
+};
 
 export const reportServerError = (
   error: OnRequestErrorArgs[0],
@@ -35,7 +40,9 @@ export const reportServerError = (
 ): void => {
   const m = getMonitor();
   if (!m) return;
-  const e = (typeof error === "object" && error !== null ? error : {}) as Reportable;
+  const e = (
+    typeof error === "object" && error !== null ? error : {}
+  ) as Reportable;
   m.error("server.request.error", {
     data: {
       message: typeof e.message === "string" ? e.message : String(error),

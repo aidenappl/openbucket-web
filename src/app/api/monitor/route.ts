@@ -25,7 +25,10 @@ const sameOrigin = (req: NextRequest): boolean => {
   } catch {
     return false;
   }
-  return host === req.headers.get("x-forwarded-host") || host === req.headers.get("host");
+  return (
+    host === req.headers.get("x-forwarded-host") ||
+    host === req.headers.get("host")
+  );
 };
 
 const empty = (status: number): Response => new Response(null, { status });
@@ -38,7 +41,8 @@ export async function POST(req: NextRequest): Promise<Response> {
   // Not configured: accept and discard, so browsers don't retry into nothing.
   if (!ingestUrl || !apiKey) return empty(204);
 
-  if (Number(req.headers.get("content-length") ?? 0) > MAX_BODY_BYTES) return empty(413);
+  if (Number(req.headers.get("content-length") ?? 0) > MAX_BODY_BYTES)
+    return empty(413);
   const body = await req.text();
   if (Buffer.byteLength(body) > MAX_BODY_BYTES) return empty(413);
 
@@ -54,9 +58,15 @@ export async function POST(req: NextRequest): Promise<Response> {
     } catch {
       return empty(400);
     }
-    if (typeof event !== "object" || event === null || Array.isArray(event)) return empty(400);
+    if (typeof event !== "object" || event === null || Array.isArray(event))
+      return empty(400);
     // A page does not get to choose which service it speaks for.
-    out.push(JSON.stringify({ ...(event as Record<string, unknown>), service: MONITOR_SERVICE }));
+    out.push(
+      JSON.stringify({
+        ...(event as Record<string, unknown>),
+        service: MONITOR_SERVICE,
+      }),
+    );
   }
 
   try {
