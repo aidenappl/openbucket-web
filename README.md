@@ -119,6 +119,10 @@ Because this stack deploys per-container, Lattice's container record can show a 
 after a successful deploy. To confirm a rollout, check the deploy token's `last_used_at`, the
 container's boot logs, and the live URL — and expect a brief 502 while the container recreates.
 
+Browser and server errors are reported to Monitor (service `openbucket-web`, zone `appleby`)
+through the app's own `/api/monitor` relay; set `MONITOR_INGEST_URL` and `MONITOR_API_KEY` on the
+Lattice stack to enable it (see `AGENTS.md` → *Operations*).
+
 ## Contributing & further reading
 
 - **[AGENTS.md](./AGENTS.md)** — the full contributor and agent guide: page map, service map, auth

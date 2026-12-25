@@ -47,6 +47,7 @@ Pinned in `package.json` (`version: 0.1.0`, `private: true`).
 | Icons | **Font Awesome Pro** | `pro-solid-svg-icons ^6.7.2` | ⚠️ private registry — see Font Awesome auth below |
 | Fonts | **Inter** | via Google Fonts `@import` in `globals.css` | not `next/font` |
 | Toasts | **react-hot-toast** | `^2.5.2` | global `<Toaster>` in the root layout |
+| Telemetry | **`@aidenappleby/monitor-js`** | `^1.2.0` | browser + server errors → Monitor (see *Operations → Telemetry*); same SDK and pattern as lattice-web |
 | Skeletons | **react-loading-skeleton** | `^3.5.0` | CSS imported in the root layout |
 | Spinners | **react-spinners** | `^0.17.0` | |
 | Dates | **dayjs** | `^1.11.14` | |
@@ -63,6 +64,9 @@ Flat `src/` tree under the App Router. Path alias `@/` → `src/`.
 src/
   app/
     api/health/route.ts       # GET /api/health → {status:"ok"} — the Docker HEALTHCHECK hits this
+    api/monitor/route.ts      # POST /api/monitor → same-origin relay for browser telemetry; adds the Monitor key server-side
+    error.tsx                 # route error boundary: reports client.error.boundary, "Try again"
+    global-error.tsx          # root-layout failure: own <html>, inline styles, reports client.error.global
     layout.tsx                # "use client" root: providers, skip link, Navigation, <main>, token-styled
                               # Toaster, theme boot script (no footer — matches keyring/lattice)
     globals.css               # Inter @import + Tailwind v4 + the shared design-token layer
@@ -76,11 +80,15 @@ src/
                               # (portal row-actions menu) and select
     admin/                    # Instances page panels: CredentialsPanel, BucketsPanel, AddSessionsModal
   lib/utils.ts                # cn() — dependency-free class joiner
+  lib/monitor-server.ts       # server-side Monitor for instrumentation.ts (no process-wide handlers)
+  instrumentation.ts          # onRequestError → server.request.error (Node runtime only)
+  instrumentation-client.ts   # imports monitor.service so the browser Monitor exists before hydration
   context/                    # AuthContext (session + role gating), ThemeContext (light/dark/system)
   hooks/                      # useBucketData, useSelection, useSort, useUploader, useDismiss,
                               # usePermissions, useViewFormat, useProgressiveCount,
                               # useOnChange (reset state when props change)
-  services/                   # one {entity}.service.ts per domain (see Service map)
+  services/                   # one {entity}.service.ts per domain (see Service map); monitor.service.ts
+                              # is the browser Monitor (posts to /api/monitor) + reportError
   store/                      # Redux Toolkit — index.ts, hooks.ts, StoreProvider.tsx
     slices/                   # authSlice, sessionSlice, uploadSlice
   tools/                      # axios.tools.ts (THE client), formatBytes, formatDate,
@@ -88,7 +96,7 @@ src/
                               # normalising, public/signed links, download, open), sso.tools.ts
                               # (silent SSO, return_to, sign-out)
   types/                      # index.ts (domain + ApiResponse/ApiSuccess/ApiError), user.types.ts
-  __tests__/                  # adminService, authService, authSlice, axios + setup.ts
+  __tests__/                  # adminService, authService, authSlice, axios, monitorService, … + setup.ts
 ```
 
 ### The shared design-token layer and `components/ui/`
@@ -150,6 +158,7 @@ were deleted in the same change. Don't reintroduce PascalCase duplicates of `ui/
 | `/admin/tokens` | `admin/tokens/page.tsx` | `obk_` API tokens — list (owner, last used, expiry), create (plaintext shown once), revoke |
 | `/admin/sso` | `admin/sso/page.tsx` | SSO provider config |
 | `/api/health` | `api/health/route.ts` | Liveness for Docker |
+| `/api/monitor` | `api/monitor/route.ts` | Telemetry relay to Monitor (POST, same-origin only) |
 
 ## 5. Service map
 
@@ -378,6 +387,29 @@ different worktrees at once; `env: "prod"` tophats https://openbucket.appleby.cl
   `LATTICE_DEPLOY_URL?container=openbucket-web&commit=<sha>` to trigger the Lattice redeploy.
   Requires the `LATTICE_DEPLOY_URL` repo secret and an active deploy token on the Lattice stack.
 - **CI:** `ci.yml` gates PRs with lint + test + build on Node 24.
+- **Telemetry → Monitor** (service `openbucket-web`, zone `appleby`), ported from lattice-web.
+  The browser posts to this app's own `/api/monitor`, which checks the request is same-origin, caps
+  it (512 KiB, 500 events), forces `service` to `openbucket-web`, adds `MONITOR_API_KEY` and
+  forwards, passing Monitor's status back so the SDK retries as it would against ingest. The key
+  never reaches the browser — **never put a Monitor key in a `NEXT_PUBLIC_*` variable.**
+
+  | Event | Level | From |
+  |---|---|---|
+  | `client.error.uncaught` / `client.error.unhandled_rejection` | error | The SDK's window `error` / `unhandledrejection` listeners, installed before hydration by `instrumentation-client.ts`. Extension errors and `ResizeObserver loop` are ignored |
+  | `client.error.boundary` | error | `app/error.tsx` (`reportError`): `message`, `error_type`, `stack`, `digest` |
+  | `client.error.global` | error | `app/global-error.tsx` — the root layout itself failed |
+  | `server.request.error` | error | `instrumentation.ts` `onRequestError` (rendering, route handlers): message, stack, digest, method, `path`, `route`, `route_type` |
+
+  Every browser event carries `route`, the route **template** (`normaliseRoute`): object pages
+  report `/object/[...object]`, never the key, and the `?folder=` query is dropped — object keys
+  and folder names are user content and stay out of Monitor. Failed API calls are **not** reported
+  from here yet (openbucket-api logs its own `http.request.end`).
+
+  Runtime env (server-only, read by `/api/monitor` and `instrumentation.ts`, set on the Lattice
+  stack, not baked into the image): `MONITOR_INGEST_URL` (appleby-zone ingest endpoint),
+  `MONITOR_API_KEY` (ingest-scoped key), `MONITOR_ENV` (server events' `env`, default
+  `production`). **Unset = `/api/monitor` accepts and discards (204) and server errors are not
+  reported** — nothing breaks, nothing is sent.
 - **⚠️ Verifying a deploy landed:** this stack deploys **per-container**, so Lattice writes no stack
   deployment row and **the container's `started_at` does not update** — it can read months stale
   while the container has just booted. Trust these instead: the deploy token's `last_used_at`
@@ -398,6 +430,8 @@ different worktrees at once; `env: "prod"` tophats https://openbucket.appleby.cl
   Redux where state is shared.
 - **No component libraries** (shadcn / Radix / MUI). Everything in `components/` is hand-rolled.
 - **Never bypass `AuthContext`** for gating, and never add a second auth source of truth.
+- **Never pass a response body, form value or object key to `reportError` / `monitor.*`** — it goes to
+  Monitor. Report through `monitor.service.ts`; never post to Monitor directly from the browser.
 - **Never widen a type to `any`** to make a response fit — fix the type in `types/`.
 - **Don't create or edit `.env`** — ask for the values.
 - **React Compiler lint rules are errors** (`react-hooks/set-state-in-effect`, `refs`, `purity`,
