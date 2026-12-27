@@ -299,6 +299,22 @@ a, button, [role="button"], summary, label, select { -webkit-tap-highlight-color
     min-height: 44px;
     min-width: 44px;
   }
+  nav[aria-label="Breadcrumb"] a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* Table rows: a cell's name link and its row-actions button get 44 px hit
+     areas that reach into the cell's py-3 instead of making every row taller. */
+  td > a {
+    min-height: 44px;
+    margin-block: -12px;
+  }
+  td > button[aria-haspopup="menu"] {
+    margin-block: -6px;
+  }
 
   /* The switch looks 24 px tall: a transparent border makes its hit area 44 px
      and a negative margin keeps the layout. */

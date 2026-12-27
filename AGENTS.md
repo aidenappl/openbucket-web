@@ -67,11 +67,14 @@ src/
     api/monitor/route.ts      # POST /api/monitor → same-origin relay for browser telemetry; adds the Monitor key server-side
     error.tsx                 # route error boundary: reports client.error.boundary, "Try again"
     global-error.tsx          # root-layout failure: own <html>, inline styles, reports client.error.global
-    layout.tsx                # "use client" root: providers, skip link, Navigation, <main>, token-styled
-                              # Toaster, theme boot script (no footer — matches keyring/lattice)
-    globals.css               # Inter @import + Tailwind v4 + the shared design-token layer
+    layout.tsx                # SERVER root: `metadata` + `viewport` (home-screen app settings, icons,
+                              # manifest, theme-color), theme boot script, renders <AppShell>
+    globals.css               # Inter @import + Tailwind v4 + the shared design-token layer + the
+                              # home-screen app (safe areas) and touch-sizing sections
     page.tsx                  # "/" bucket browser
     <feature>/page.tsx        # one page per feature (see Page map)
+  components/AppShell.tsx     # "use client" body: providers, skip link, Navigation, <main>, token-styled
+                              # Toaster (no footer — matches keyring/lattice); BARE_ROUTES live here
   components/                 # feature components — PascalCase (Navigation, SessionSwitcher,
                               # UploadTracker, ObjectThumb, ObjectInspectPanel, *Modal, …)
     ui/                       # Shared primitives (kebab-case): from lattice-web — button, input,
@@ -80,6 +83,8 @@ src/
                               # (portal row-actions menu) and select
     admin/                    # Instances page panels: CredentialsPanel, BucketsPanel, AddSessionsModal
   lib/utils.ts                # cn() — dependency-free class joiner
+  lib/theme.ts                # THEME_KEY, THEME_COLOR (top-bar colour per theme), THEME_SCRIPT — plain
+                              # module so the server layout can import values from it
   lib/monitor-server.ts       # server-side Monitor for instrumentation.ts (no process-wide handlers)
   instrumentation.ts          # onRequestError → server.request.error (Node runtime only)
   instrumentation-client.ts   # imports monitor.service so the browser Monitor exists before hydration
@@ -97,7 +102,44 @@ src/
                               # (silent SSO, return_to, sign-out)
   types/                      # index.ts (domain + ApiResponse/ApiSuccess/ApiError), user.types.ts
   __tests__/                  # adminService, authService, authSlice, axios, monitorService, … + setup.ts
+public/
+  manifest.webmanifest        # the home-screen app manifest (standalone, start_url /, icons/)
+  icons/                      # icon-192, icon-512, maskable-512, apple-touch-icon (180) — generated
+  favicon/                    # browser favicons (favicon/site.webmanifest is the old, unlinked manifest)
+scripts/make-icons.mjs        # regenerates public/icons/ from public/OpenBucket-Logo.svg (sharp, via Next)
 ```
+
+### The installed iPhone app (home-screen PWA)
+
+OpenBucket is used from an iPhone home screen (Safari > Share > Add to Home Screen), the same
+baseline as agents-web:
+
+- **Installable.** `layout.tsx` exports `metadata.appleWebApp` (capable, `statusBarStyle:
+  "black-translucent"`), the manifest link and the 180 px apple-touch-icon; `viewport` sets
+  `viewportFit: "cover"` and a light/dark `themeColor` equal to the top bar (`THEME_COLOR` in
+  `lib/theme.ts`; `ThemeProvider` repoints both `<meta name="theme-color">` tags at the theme picked
+  in the app). The root layout is a **server component** for this reason: a `"use client"` layout
+  cannot export `metadata`/`viewport`. Client-only shell code goes in `components/AppShell.tsx`.
+  Change the logo → `node scripts/make-icons.mjs`.
+- **Safe areas.** The page runs under the status bar in standalone mode, so every edge-pinned
+  surface pads itself with `--safe-t/r/b/l` (`env(safe-area-inset-*)`, 0 in a browser tab, so
+  desktop is unchanged): the sticky top bar (`.ob-topbar`, `.ob-topbar-inner`), `<main>`
+  (`.ob-main`), modals and the drop overlay (`.ob-modal-wrap`, `.ob-overlay`, `.ob-modal-panel`),
+  the upload tracker, the login page and footer, and the Toaster (inline `containerStyle` in
+  AppShell, since react-hot-toast styles its container inline). In standalone `--safe-t` gets 12 px
+  more (iOS 26 fades a band deeper than the inset) and the document doesn't rubber-band. **A new
+  fixed or sticky surface must use these variables.**
+- **No zoom on focus, 44 px targets.** Below `lg` (where the top bar becomes the hamburger) or on
+  a coarse pointer, inputs/selects/textareas are 16 px text and ≥44 px tall, and buttons, menu
+  items, options, top-bar/admin/breadcrumb links are ≥44×44. Switches and checkboxes keep their
+  look and grow their hit area (transparent border / padding with a negative margin); table cells'
+  name links and row menus reach into the cell padding so rows stay ~56 px. Zoom is never
+  disabled (no `maximumScale` / `userScalable`).
+- These CSS sections are **unlayered on purpose**: Tailwind v4 utilities sit in
+  `@layer utilities`, so an unlayered rule beats `h-8` / `text-sm` / `px-4` without `!important`.
+- Full-height layouts use `.ob-full-h` (`100vh`, then `100dvh`).
+- `openbucket.appleby.cloud` is LAN/VPN-only at the proxy (IP rule, no Forta gate), so the
+  manifest and icons need no proxy exceptions.
 
 ### The shared design-token layer and `components/ui/`
 
@@ -308,7 +350,7 @@ centred `<main>`, a brand row (40px logo tile + product name + hairline + "Apple
 bordered card holding "Sign in to continue" → labelled fields → primary button → `or continue
 with` divider → SSO button, and a `© <year> Appleby Cloud` footer. Colours are OpenBucket's own
 (blue primary); **the structure and spacing must not diverge** — change it in all four repos or
-not at all. The root layout hides `Navigation` and `Footer` on `/login` via `BARE_ROUTES` so the
+not at all. `AppShell` hides `Navigation` on `/login` via `BARE_ROUTES` so the
 page owns the viewport; add any future full-screen route to that list.
 
 > ### ⚠️ `/auth/sso/config` — accept the response on `providers` OR `enabled`

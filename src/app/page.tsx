@@ -703,8 +703,12 @@ const Explorer = () => {
           </p>
         </div>
         {canWrite ? (
-          <div className="flex shrink-0 gap-2">
-            <Button variant="secondary" onClick={() => setCreateOpen(true)}>
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <Button
+              variant="secondary"
+              className="flex-1 whitespace-nowrap sm:flex-none"
+              onClick={() => setCreateOpen(true)}
+            >
               <FontAwesomeIcon
                 icon={faFolderPlus}
                 className="mr-2 h-3.5 w-3.5"
@@ -713,6 +717,7 @@ const Explorer = () => {
             </Button>
             <Button
               variant="secondary"
+              className="flex-1 whitespace-nowrap sm:flex-none"
               onClick={() => folderInputRef.current?.click()}
             >
               <FontAwesomeIcon
@@ -721,7 +726,10 @@ const Explorer = () => {
               />
               Upload folder
             </Button>
-            <Button onClick={() => fileInputRef.current?.click()}>
+            <Button
+              className="flex-1 whitespace-nowrap sm:flex-none"
+              onClick={() => fileInputRef.current?.click()}
+            >
               <FontAwesomeIcon
                 icon={faCloudArrowUp}
                 className="mr-2 h-3.5 w-3.5"
