@@ -141,7 +141,7 @@ export function Modal({
     // it is presentational — otherwise it reads as an unnamed clickable control.
     <div
       role="presentation"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 sm:p-4"
+      className="ob-modal-wrap fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 sm:p-4"
       onClick={onClose}
     >
       <div
@@ -150,7 +150,7 @@ export function Modal({
         aria-modal="true"
         aria-labelledby="modal-title"
         aria-describedby={description ? "modal-description" : undefined}
-        className={`bg-surface border border-border-strong rounded-xl p-5 sm:p-6 w-full ${widthClass} shadow-2xl max-h-[90vh] overflow-y-auto`}
+        className={`bg-surface border border-border-strong rounded-xl p-5 sm:p-6 w-full ${widthClass} ob-modal-panel shadow-2xl overflow-y-auto overscroll-contain`}
         // Without this, a click anywhere inside the panel bubbles to the backdrop
         // and closes the dialog — including a click on a form field.
         onClick={(e) => e.stopPropagation()}

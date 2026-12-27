@@ -74,7 +74,7 @@ const FullscreenDropZone = ({
   if (!active) return null;
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+    <div className="ob-overlay pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
       <div className="w-full max-w-md rounded-2xl border-2 border-dashed border-accent bg-surface p-10 text-center shadow-lg">
         <FontAwesomeIcon
           icon={faCloudArrowUp}
