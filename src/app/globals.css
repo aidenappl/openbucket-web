@@ -188,3 +188,159 @@ body {
   font-weight: 400;
   font-style: normal;
 }
+
+/* ── Installed iPhone app (home-screen PWA) ───────────────────────────────────
+   layout.tsx asks for viewport-fit=cover and a black-translucent status bar, so
+   in standalone mode the page runs under the status bar / Dynamic Island, the
+   home indicator and, in landscape, the sensor housing. Every edge-pinned
+   surface pads itself by the safe-area insets: 0 in a browser tab, so desktop
+   and Safari tabs look exactly as before.
+
+   These rules are deliberately unlayered: Tailwind v4 puts its utilities in
+   @layer utilities, and unlayered CSS beats any layer, so a rule here wins over
+   the component's `px-4` / `text-sm` / `h-8` without !important. */
+:root {
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  /* No double-tap zoom (taps register at once); pinch zoom stays. No font
+     inflation on rotate. */
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Full-height layouts: iOS keeps 100vh as the tallest viewport (toolbars
+   hidden); dvh is what is actually visible. vh first as the fallback. */
+.ob-full-h { min-height: 100vh; min-height: 100dvh; }
+
+/* Top bar: its background runs up under the status bar, its controls stay
+   below it and clear of the landscape notch. Same widths as px-4/sm:px-6/lg:px-10. */
+.ob-topbar { padding-top: var(--safe-t); }
+.ob-topbar-inner,
+.ob-main {
+  padding-left: max(1rem, var(--safe-l));
+  padding-right: max(1rem, var(--safe-r));
+}
+.ob-topbar-drawer { padding-left: var(--safe-l); padding-right: var(--safe-r); }
+@media (min-width: 640px) {
+  .ob-topbar-inner, .ob-main { padding-left: max(1.5rem, var(--safe-l)); padding-right: max(1.5rem, var(--safe-r)); }
+}
+@media (min-width: 1024px) {
+  .ob-topbar-inner, .ob-main { padding-left: max(2.5rem, var(--safe-l)); padding-right: max(2.5rem, var(--safe-r)); }
+}
+.ob-main { padding-bottom: var(--safe-b); }
+
+/* Bottom-pinned and full-screen surfaces. (The Toaster's insets are set inline
+   in AppShell: react-hot-toast styles its container inline.) */
+.ob-upload-tracker {
+  bottom: calc(1rem + var(--safe-b));
+  right: calc(1rem + var(--safe-r));
+  width: min(22rem, calc(100vw - 2rem - var(--safe-l) - var(--safe-r)));
+}
+.ob-modal-wrap,
+.ob-overlay {
+  padding-top: calc(0.75rem + var(--safe-t));
+  padding-right: calc(0.75rem + var(--safe-r));
+  padding-bottom: calc(0.75rem + var(--safe-b));
+  padding-left: calc(0.75rem + var(--safe-l));
+}
+.ob-modal-panel { max-height: 90vh; max-height: calc(100dvh - 1.5rem - var(--safe-t) - var(--safe-b)); }
+.ob-login { padding-top: calc(2rem + var(--safe-t)); padding-bottom: calc(3.5rem + var(--safe-b)); }
+.ob-login-foot { bottom: calc(1.5rem + var(--safe-b)); }
+
+/* A tap shouldn't flash grey over controls; :hover/:active states give feedback. */
+a, button, [role="button"], summary, label, select { -webkit-tap-highlight-color: transparent; }
+
+/* Standalone has no browser chrome behind the page: stop the rubber band from
+   pulling the whole document (and the sticky top bar) down past the status bar.
+   Scroll areas inside still bounce. iOS 26 also softens a band a little deeper
+   than the status-bar inset (its scroll-edge effect): 12 px more keeps the top
+   bar's controls below it, on the bar's own colour. */
+@media (display-mode: standalone) {
+  html, body { overscroll-behavior-y: none; }
+  :root { --safe-t: calc(env(safe-area-inset-top, 0px) + 12px); }
+}
+
+/* ── Touch sizing ─────────────────────────────────────────────────────────────
+   Below `lg` (where the top bar turns into the hamburger menu) or on any coarse
+   pointer, every control is at least 44×44 px and every field uses 16 px text,
+   so iOS Safari doesn't zoom on focus (zoom itself is never disabled). Desktop
+   with a mouse keeps its density. */
+@media (max-width: 1023.98px), (pointer: coarse) {
+  /* Fields: 44 px tall, 16 px text. */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]),
+  textarea,
+  select {
+    font-size: 16px;
+    min-height: 44px;
+  }
+
+  /* Buttons and button-like roles. The switch and the checkbox keep their look
+     and grow their hit area below. */
+  button:not([role="switch"]):not([role="checkbox"]),
+  [role="button"],
+  [role="tab"] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  [role="menuitem"],
+  [role="option"] {
+    min-height: 44px;
+  }
+
+  /* Links that stand alone: the tabs, the mobile drawer, the session switcher's
+     footer, the admin section nav. */
+  .ob-topbar a,
+  nav[aria-label="Admin"] a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
+  }
+  nav[aria-label="Breadcrumb"] a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* Table rows: a cell's name link and its row-actions button get 44 px hit
+     areas that reach into the cell's py-3 instead of making every row taller. */
+  td > a {
+    min-height: 44px;
+    margin-block: -12px;
+  }
+  td > button[aria-haspopup="menu"] {
+    margin-block: -6px;
+  }
+
+  /* The switch looks 24 px tall: a transparent border makes its hit area 44 px
+     and a negative margin keeps the layout. */
+  [role="switch"] {
+    box-sizing: content-box;
+    border: solid transparent;
+    border-width: 10px 0;
+    background-clip: padding-box;
+    margin: -10px 0;
+  }
+  /* The transparent border replaces the off state's 1 px outline: draw it inside. */
+  [role="switch"][aria-checked="false"] { box-shadow: inset 0 0 0 1px var(--border-strong); }
+  /* The checkbox already uses a 40 px padded hit area with -m-3; make it 44. */
+  [role="checkbox"] {
+    width: 44px;
+    height: 44px;
+    margin: -14px;
+    padding: 14px;
+  }
+
+  /* The search field's clear button gets 44×44 at the field's right edge. */
+  .ob-search input { padding-right: 44px; }
+  .ob-search .ob-search-clear {
+    right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}

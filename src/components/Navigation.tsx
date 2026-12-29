@@ -69,8 +69,8 @@ const Navigation = () => {
   const signedIn = !isLoading && isLoggedIn && user;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-[var(--max-page-width)] items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
+    <header className="ob-topbar sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
+      <div className="ob-topbar-inner mx-auto flex h-16 max-w-[var(--max-page-width)] items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
         <div className="flex min-w-0 items-center gap-6">
           <Link
             href="/"
@@ -166,7 +166,7 @@ const Navigation = () => {
       </div>
 
       {signedIn && mobileOpen && (
-        <div className="lg:hidden border-t border-border bg-surface">
+        <div className="ob-topbar-drawer lg:hidden border-t border-border bg-surface">
           <nav aria-label="Primary" className="flex flex-col gap-0.5 p-2">
             {tabs.map((t) => (
               <Link

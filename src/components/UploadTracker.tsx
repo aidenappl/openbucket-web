@@ -68,7 +68,7 @@ const UploadTracker = () => {
     <section
       aria-label="Uploads"
       aria-live="polite"
-      className="fixed bottom-4 right-4 z-40 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-lg border border-border-strong bg-surface shadow-lg"
+      className="ob-upload-tracker fixed bottom-4 right-4 z-40 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-lg border border-border-strong bg-surface shadow-lg"
     >
       <header className="flex items-center justify-between gap-2 border-b border-border px-3 py-2">
         <p className="text-sm font-medium text-primary">{title}</p>

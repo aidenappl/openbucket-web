@@ -136,14 +136,14 @@ export default function LoginPage() {
 
   if (deciding) {
     return (
-      <main className="min-h-screen flex items-center justify-center bg-background">
+      <main className="ob-full-h flex items-center justify-center bg-background">
         <Spinner />
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center p-8 bg-background">
+    <main className="ob-login ob-full-h flex flex-col items-center justify-center p-8 bg-background">
       <div className="w-full max-w-sm flex flex-col items-center">
         <div className="flex items-center gap-3 mb-6">
           <Image
@@ -218,7 +218,7 @@ export default function LoginPage() {
         </div>
       </div>
 
-      <footer className="absolute bottom-6 text-xs text-dimmed">
+      <footer className="ob-login-foot absolute bottom-6 text-xs text-dimmed">
         © {new Date().getFullYear()} Appleby Cloud
       </footer>
     </main>

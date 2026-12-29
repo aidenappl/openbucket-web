@@ -7,6 +7,7 @@ import {
   useCallback,
   useSyncExternalStore,
 } from "react";
+import { THEME_COLOR, THEME_KEY } from "@/lib/theme";
 
 export type ThemePreference = "system" | "dark" | "light";
 type ResolvedTheme = "dark" | "light";
@@ -25,7 +26,6 @@ const ThemeContext = createContext<ThemeContextValue>({
 
 export const useTheme = () => useContext(ThemeContext);
 
-const THEME_KEY = "ob-theme";
 const THEME_EVENT = "ob-themechange";
 const DARK_QUERY = "(prefers-color-scheme: dark)";
 
@@ -39,6 +39,11 @@ function resolveTheme(pref: ThemePreference): ResolvedTheme {
 
 function applyTheme(resolved: ResolvedTheme) {
   document.documentElement.classList.toggle("dark", resolved === "dark");
+  // layout.tsx renders one theme-color per OS scheme; a theme picked in the app
+  // overrides the OS, so point both at it (status bar and Safari's chrome).
+  document
+    .querySelectorAll('meta[name="theme-color"]')
+    .forEach((m) => m.setAttribute("content", THEME_COLOR[resolved]));
 }
 
 // The stored preference and the OS colour scheme are external state: read

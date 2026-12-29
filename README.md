@@ -12,6 +12,8 @@ The browser UI for OpenBucket — an S3-compatible object storage console for bu
 thumbnail grid, filter, sort, multi-select), uploads with progress and cancel, downloads,
 renames, moves and deletes objects, manages folders, edits ACLs, copies public or signed links,
 and administers users, storage instances (keys, buckets, grants), `obk_` API tokens and SSO.
+It installs as an iPhone home-screen app (Safari > Share > Add to Home Screen): standalone, under
+the status bar with safe-area insets, 44 px touch targets and no zoom on focus.
 
 It is a **pure API client** — no storage logic, no S3 SDK, no database. Every read and every
 mutation is an HTTP call to [`openbucket-api`](https://github.com/aidenappl/openbucket-api), which
@@ -104,6 +106,8 @@ src/
   tools/           # axios.tools.ts (the API client), formatters, sessionStore, url helpers
   types/           # domain types + ApiResponse/ApiSuccess/ApiError
   __tests__/       # Vitest specs
+public/            # logos, favicons, manifest.webmanifest + icons/ (home-screen app)
+scripts/           # make-icons.mjs: regenerate public/icons/ from the logo
 ```
 
 ## Deployment
